@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Fleet\DocumentController;
 use App\Http\Controllers\Fleet\DriverPortalController;
 use App\Http\Controllers\Fleet\MpesaWebhookController;
 use App\Http\Controllers\Fleet\SmsWebhookController;
@@ -28,3 +29,7 @@ Route::prefix('d/{token}')->middleware('throttle:120,1')->group(function () {
     Route::post('events', [DriverPortalController::class, 'event']);
     Route::post('photo', [DriverPortalController::class, 'photo']);
 });
+
+// Links sent to clients by email/WhatsApp/SMS: signed and expiring, so ids cannot be guessed.
+Route::get('docs/waybill/{trip}', [DocumentController::class, 'waybill'])->middleware('signed')->name('docs.waybill');
+Route::get('docs/receipt/{transaction}', [DocumentController::class, 'receipt'])->middleware('signed')->name('docs.receipt');

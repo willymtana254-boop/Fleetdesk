@@ -77,6 +77,10 @@ const statusStyles: Record<string, { pill: string; dot: string }> = {
     unmatched: { pill: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', dot: 'bg-amber-500' },
     pending: { pill: 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300', dot: 'bg-sky-500' },
     failed: { pill: 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300', dot: 'bg-rose-500' },
+    open: { pill: 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300', dot: 'bg-sky-500' },
+    accepted: { pill: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300', dot: 'bg-emerald-500' },
+    declined: { pill: 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300', dot: 'bg-rose-500' },
+    expired: { pill: 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300', dot: 'bg-slate-500' },
 };
 
 export function Badge({ value, label }: { value: string; label?: string }) {

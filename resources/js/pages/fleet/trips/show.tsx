@@ -11,7 +11,9 @@ import {
     Check,
     Clock,
     Copy,
+    FileText,
     Fuel,
+    Mail,
     MapPin,
     MessageSquare,
     Package,
@@ -68,6 +70,20 @@ export default function TripShow({
         });
     };
     const sendLink = (channel: 'whatsapp' | 'sms') => router.post(`/trips/${trip.id}/send-link`, { channel }, { preserveScroll: true });
+
+    const [docNote, setDocNote] = useState<{ ok: boolean; text: string } | null>(null);
+    const sendDocs = (channel: 'email' | 'whatsapp' | 'sms') => {
+        setDocNote(null);
+        router.post(
+            `/trips/${trip.id}/send-documents`,
+            { channel },
+            {
+                preserveScroll: true,
+                onSuccess: () => setDocNote({ ok: true, text: `Documents sent by ${channel}.` }),
+                onError: (errors) => setDocNote({ ok: false, text: errors.channel ?? 'Could not send the documents.' }),
+            },
+        );
+    };
 
     const outstandingKes = Math.max(summary.outstanding, 0) / 100;
     const stk = useForm({ phone: trip.client.phone, amount: outstandingKes ? String(outstandingKes) : '' });
@@ -217,7 +233,14 @@ export default function TripShow({
                                                     {incoming ? '+' : '−'}
                                                     {kes(t.amount)}
                                                 </p>
-                                                <Badge value={t.status} />
+                                                <div className="flex items-center justify-end gap-2">
+                                                    {incoming && t.status === 'matched' && (
+                                                        <a href={`/payments/${t.id}/receipt.pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-400">
+                                                            <FileText className="h-3 w-3" /> Receipt
+                                                        </a>
+                                                    )}
+                                                    <Badge value={t.status} />
+                                                </div>
                                             </div>
                                         </li>
                                     );
@@ -312,6 +335,37 @@ export default function TripShow({
                             </div>
                         </div>
                         {trip.notes && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">{trip.notes}</p>}
+                    </Card>
+
+                    <Card title="Client documents" icon={FileText}>
+                        <a
+                            href={`/trips/${trip.id}/waybill.pdf`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold transition hover:border-amber-400 hover:bg-amber-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                        >
+                            <span className="flex items-center gap-2">
+                                <FileText className="h-4 w-4 text-amber-600" /> Waybill (PDF)
+                            </span>
+                            <span className="text-xs text-slate-500">Open</span>
+                        </a>
+                        <p className="mt-3 text-xs text-slate-500">Send the waybill and all payment receipts to {trip.client.name}:</p>
+                        <div className="mt-2 grid grid-cols-3 gap-2">
+                            <Button type="button" variant="dark" onClick={() => sendDocs('email')} className="px-2">
+                                <Mail className="h-4 w-4" /> Email
+                            </Button>
+                            <Button type="button" variant="ghost" onClick={() => sendDocs('whatsapp')} className="px-2">
+                                <MessageSquare className="h-4 w-4" /> WhatsApp
+                            </Button>
+                            <Button type="button" variant="ghost" onClick={() => sendDocs('sms')} className="px-2">
+                                <Send className="h-4 w-4" /> SMS
+                            </Button>
+                        </div>
+                        {docNote && (
+                            <p className={`mt-3 rounded-lg px-3 py-2 text-xs font-semibold ${docNote.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400'}`}>
+                                {docNote.text}
+                            </p>
+                        )}
                     </Card>
 
                     <Card title="Driver link" icon={Smartphone} tone="sky">

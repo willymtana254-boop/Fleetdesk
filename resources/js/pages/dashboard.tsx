@@ -1,6 +1,6 @@
 import { Avatar, Badge, Card, EmptyState, ProgressBar, StatCard, kes } from '@/fleet/ui';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Banknote, Building2, Clock, Plus, Route, TriangleAlert, Truck, Users, Wallet } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Banknote, Building2, Clock, Plus, Repeat, Route, TriangleAlert, Truck, Users, Wallet } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface Summary {
@@ -30,9 +30,11 @@ const actions = [
     { href: '/trips/create', label: 'New trip', hint: 'Log a load and get a Trip ID', icon: Plus, roles: ['manager'] },
     { href: '/trips', label: 'All trips', hint: 'Track every load', icon: Route, roles: ['manager', 'accountant'] },
     { href: '/payments', label: 'Payments', hint: 'M-Pesa in and out', icon: Wallet, roles: ['manager', 'accountant'] },
+    { href: '/board', label: 'Return loads', hint: 'Fill empty trips home', icon: Repeat, roles: ['manager', 'broker'] },
     { href: '/trucks', label: 'Trucks', hint: 'Your fleet', icon: Truck, roles: ['manager'] },
     { href: '/drivers', label: 'Drivers', hint: 'Who is on the road', icon: Users, roles: ['manager'] },
     { href: '/clients', label: 'Clients', hint: 'Who you haul for', icon: Building2, roles: ['manager'] },
+    { href: '/brokers', label: 'Brokers', hint: 'Verified load posters', icon: BadgeCheck, roles: ['manager'] },
 ];
 
 export default function Dashboard() {
@@ -69,7 +71,11 @@ export default function Dashboard() {
                         {greeting}, {auth.user.name.split(' ')[0]}
                     </h1>
                     <p className="mt-1 max-w-xl text-sm text-slate-300">
-                        {canSee ? 'Here is where your fleet and your money stand today.' : 'Your account is a driver account. Trip updates by WhatsApp are coming soon.'}
+                        {canSee
+                            ? 'Here is where your fleet and your money stand today.'
+                            : role === 'broker'
+                              ? 'Post loads and review offers from fleet owners with empty trucks.'
+                              : 'Your account is a driver account. Use the trip link or WhatsApp your manager sent you.'}
                     </p>
                 </section>
 
@@ -155,6 +161,24 @@ export default function Dashboard() {
                             </Card>
                         </div>
                     </>
+                )}
+
+                {role === 'broker' && (
+                    <Card title="Quick actions" icon={Plus} className="max-w-md">
+                        <Link
+                            href="/board"
+                            className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-amber-400 hover:bg-amber-50 dark:border-slate-800 dark:hover:bg-slate-800"
+                        >
+                            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
+                                <Repeat className="h-4 w-4" />
+                            </span>
+                            <span className="flex-1">
+                                <span className="block text-sm font-semibold">Return loads</span>
+                                <span className="block text-xs text-slate-500">Post a load and review offers</span>
+                            </span>
+                            <ArrowRight className="h-4 w-4 text-slate-400" />
+                        </Link>
+                    </Card>
                 )}
             </div>
         </>

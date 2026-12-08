@@ -1,14 +1,16 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Building2, MessageSquare, Route, Truck, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Building2, MessageSquare, Repeat, Route, Truck, Users, Wallet, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 const tabs: { href: string; label: string; icon: LucideIcon; roles: string[] }[] = [
     { href: '/trips', label: 'Trips', icon: Route, roles: ['manager', 'accountant'] },
     { href: '/payments', label: 'Payments', icon: Wallet, roles: ['manager', 'accountant'] },
+    { href: '/board', label: 'Return loads', icon: Repeat, roles: ['manager', 'broker'] },
     { href: '/messages', label: 'Messages', icon: MessageSquare, roles: ['manager'] },
     { href: '/trucks', label: 'Trucks', icon: Truck, roles: ['manager'] },
     { href: '/drivers', label: 'Drivers', icon: Users, roles: ['manager'] },
     { href: '/clients', label: 'Clients', icon: Building2, roles: ['manager'] },
+    { href: '/brokers', label: 'Brokers', icon: BadgeCheck, roles: ['manager'] },
 ];
 
 /**

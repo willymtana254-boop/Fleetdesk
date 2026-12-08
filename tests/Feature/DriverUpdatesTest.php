@@ -97,7 +97,9 @@ it('accepts driver-link updates idempotently and out of order', function () {
     $this->postJson("/d/{$token}/events", ['status' => 'delivered', 'client_uuid' => $deliveredId])->assertOk();     // retry
 
     expect($trip->fresh()->status)->toBe(TripStatus::Delivered);
-    expect($trip->events()->count())->toBe(2); // delivered + late loaded; the retry added nothing
+    // delivered + the late loaded. The helper creates the trip directly, so there is no "created" event,
+    // and the retry of the delivered update added nothing.
+    expect($trip->events()->count())->toBe(2);
 });
 
 it('shows the driver page only for a valid token', function () {

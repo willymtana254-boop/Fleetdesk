@@ -7,7 +7,9 @@ use App\Models\Trip;
 use App\Models\TripEvent;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use App\Services\Documents\DocumentSender;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * The one place trip milestones are recorded (dashboard, driver link, WhatsApp, SMS).
@@ -32,7 +34,9 @@ class TripProgress
             return $existing;
         }
 
-        $event = DB::transaction(function () use ($trip, $status, $source, $by, $at, $clientUuid, $notes) {
+        $movedToDelivered = false;
+
+        $event = DB::transaction(function () use ($trip, $status, $source, $by, $at, $clientUuid, $notes, &$movedToDelivered) {
             $event = $trip->events()->create([
                 'status' => $status,
                 'source' => $source,
@@ -49,12 +53,22 @@ class TripProgress
                     'status' => $status,
                     'delivered_at' => $status === TripStatus::Delivered ? ($at ?? now()) : $locked->delivered_at,
                 ])->save();
+
+                $movedToDelivered = $status === TripStatus::Delivered;
             }
 
             return $event;
         });
 
         $trip->refresh();
+
+        if ($movedToDelivered && config('fleet.auto_send_documents')) {
+            try {
+                app(DocumentSender::class)->send($trip, config('fleet.auto_send_channels'));
+            } catch (Throwable $e) {
+                report($e); // a failed email must never block the driver's update
+            }
+        }
 
         return $event;
     }
