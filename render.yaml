@@ -1,0 +1,49 @@
+# Render Blueprint: creates the Docker web service AND the Postgres database in one go.
+# Render dashboard -> New -> Blueprint -> pick this repo.
+# Values marked "sync: false" are asked for once, in the dashboard, so no secrets live in git.
+
+databases:
+  - name: fleetdesk-db
+    plan: free            # time-limited. Move to a paid plan before real money flows through.
+    region: frankfurt     # keep the same region as the web service
+
+services:
+  - type: web
+    name: fleetdesk
+    runtime: docker       # <- this is what the previous service was missing (it was "node")
+    plan: free            # free services sleep when idle; use a paid plan for live M-Pesa callbacks
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_NAME
+        value: FleetDesk
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: fleetdesk-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: MPESA_DRIVER
+        value: mock
+      - key: MESSAGING_DRIVER
+        value: mock
+      - key: APP_KEY            # php artisan key:generate --show
+        sync: false
+      - key: APP_URL            # https://<your-service>.onrender.com
+        sync: false
+      - key: FLEET_ADMIN_EMAIL
+        sync: false
+      - key: FLEET_ADMIN_PASSWORD
+        sync: false
+      - key: MPESA_WEBHOOK_SECRET
+        sync: false
+      - key: MESSAGING_WEBHOOK_SECRET
+        sync: false
+      - key: FLEET_COMPANY_NAME
+        sync: false
